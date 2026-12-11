@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-10T16:35:21+08:00",
-  "generated_at_display": "2026-12-10 16:35:21（北京时间 UTC+08:00）",
+  "generated_at": "2026-12-11T17:53:22+08:00",
+  "generated_at_display": "2026-12-11 17:53:22（北京时间 UTC+08:00）",
   "publish": {
     "branch": "release",
     "rules_dir": "rules"
@@ -43,15 +43,15 @@
       "files": [
         {
           "path": "ad.txt",
-          "bytes": 5558107,
-          "lines": 243101,
-          "sha256": "eaa558c7ce476c180ef23a54b27bebc667a5b56925a7966ba0f9c62232ea9b70"
+          "bytes": 5567213,
+          "lines": 243531,
+          "sha256": "f0b734c5b7a03ea7452275e013458baa6f6d39823107c48a390dacf90360caef"
         },
         {
           "path": "ad.mrs",
-          "bytes": 2286256,
+          "bytes": 2288868,
           "lines": null,
-          "sha256": "6bee0ee87dc9cb4d232027515129007fa12bde250f219fb72e17ddf2112bfb6f"
+          "sha256": "d6e92f20ac134b281777079b76f8d8a31ed420bb1b8613d2ba3cff8b5bdb6e25"
         }
       ],
       "empty": false
@@ -66,15 +66,15 @@
       "files": [
         {
           "path": "cnIP.txt",
-          "bytes": 87079,
-          "lines": 5430,
-          "sha256": "809c18053473841d3fd2e86e75f253caf81ec44f1a25d17c7d9785799eff891f"
+          "bytes": 87495,
+          "lines": 5452,
+          "sha256": "64276ba10fc5dfd4cfa6d86866fff2d69dcef121d9283a326a8cc3ead113d970"
         },
         {
           "path": "cnIP.mrs",
-          "bytes": 24794,
+          "bytes": 25007,
           "lines": null,
-          "sha256": "3a6dd35fe48b9686137a0e7accd1df588baee3332403544f5e806f3507399f2d"
+          "sha256": "d1bd973a97dc261565e306e188810cc3c84a836d7b623cdd34837c041d1bd621"
         }
       ],
       "empty": false

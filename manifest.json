@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-24T07:52:07+08:00",
-  "generated_at_display": "2026-12-24 07:52:07（北京时间 UTC+08:00）",
+  "generated_at": "2026-12-25T07:49:06+08:00",
+  "generated_at_display": "2026-12-25 07:49:06（北京时间 UTC+08:00）",
   "publish": {
     "branch": "release",
     "rules_dir": "rules"
@@ -20,7 +20,7 @@
           "path": "SteamCN.txt",
           "bytes": 645,
           "lines": 28,
-          "sha256": "673608251414518a0572f9e56a3fb9bd569eb5ccfe758ef6b9f7018487e7a77d"
+          "sha256": "8932c68282b7e592977e42e8036053a5199f0b56303af22c1add3b79b48c4ab1"
         },
         {
           "path": "SteamCN.mrs",
@@ -43,15 +43,15 @@
       "files": [
         {
           "path": "ad.txt",
-          "bytes": 5707712,
-          "lines": 249577,
-          "sha256": "56879e1ab55576167e7c64b900408af56def70b0f019a2043c7fb3adae913c3a"
+          "bytes": 5715578,
+          "lines": 249942,
+          "sha256": "b29b44d5a17fe5a57db14cecbd55710222e031d38bdca9bb058d1414588836ec"
         },
         {
           "path": "ad.mrs",
-          "bytes": 2350551,
+          "bytes": 2353925,
           "lines": null,
-          "sha256": "5ab3673f8d927452ad333e192a57af257be6a219920aeafccfd787aa10c80dad"
+          "sha256": "a2cd86f83702372a169f5de71ee02472b2fb2f42cbaffb314e755f97d6039938"
         }
       ],
       "empty": false
@@ -66,15 +66,15 @@
       "files": [
         {
           "path": "cnIP.txt",
-          "bytes": 87546,
-          "lines": 5455,
-          "sha256": "67cf6e38a4c77f168ac0f29402228c1a97d4fd38a3ecbc7fcacb13cc31d4be40"
+          "bytes": 87171,
+          "lines": 5432,
+          "sha256": "67267066fa73a9657701adf711b5eaab63c77db9e444573072b466659d646d80"
         },
         {
           "path": "cnIP.mrs",
-          "bytes": 24913,
+          "bytes": 24866,
           "lines": null,
-          "sha256": "65c5559d2ca9cf61629ee7629e03dc2596e00f597eb0be2dd00d551c81415172"
+          "sha256": "557e9a426140d60f056af762e3d56cad0643c0c5afbd27dc84453042ea0ff44e"
         }
       ],
       "empty": false

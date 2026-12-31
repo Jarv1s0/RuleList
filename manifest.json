@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-31T08:41:10+08:00",
-  "generated_at_display": "2026-12-31 08:41:10（北京时间 UTC+08:00）",
+  "generated_at": "2026-12-31T10:40:45+08:00",
+  "generated_at_display": "2026-12-31 10:40:45（北京时间 UTC+08:00）",
   "publish": {
     "branch": "release",
     "rules_dir": "rules"
@@ -9,7 +9,7 @@
   "artifacts": {
     "SteamCN": {
       "behavior": "domain",
-      "format": "mrs",
+      "format": "mrs,lsr",
       "sources": [
         "https://github.com/MetaCubeX/meta-rules-dat/raw/meta/geo/geosite/steam@cn.list",
         "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/Game/GameDownloadCN/GameDownloadCN.list",
@@ -20,20 +20,26 @@
           "path": "SteamCN.txt",
           "bytes": 645,
           "lines": 28,
-          "sha256": "8932c68282b7e592977e42e8036053a5199f0b56303af22c1add3b79b48c4ab1"
+          "sha256": "44b558c06cc44cc55a5ebd1deabceb682fb8cb137ed2d8127241d48cf52a54d4"
         },
         {
           "path": "SteamCN.mrs",
           "bytes": 515,
           "lines": null,
           "sha256": "50f03bac0984a732b3d76c41bcb42ef11d415ad0699c37fa2ee20b5d4c68bb62"
+        },
+        {
+          "path": "SteamCN.lsr",
+          "bytes": 931,
+          "lines": 28,
+          "sha256": "a669e83bb34ad0eac716047267ec995d217ad3a928c5b3e6c95e5e52579d2bbc"
         }
       ],
       "empty": false
     },
     "ad": {
       "behavior": "domain",
-      "format": "mrs",
+      "format": "mrs,lsr",
       "sources": [
         "https://github.com/privacy-protection-tools/anti-AD/raw/refs/heads/master/anti-ad-clash.yaml",
         "https://github.com/Cats-Team/AdRules/raw/refs/heads/main/adrules_domainset.txt",
@@ -43,22 +49,28 @@
       "files": [
         {
           "path": "ad.txt",
-          "bytes": 5785864,
-          "lines": 253083,
-          "sha256": "ccc4e901b75e3c9e77790ff350b8af4cda6f59792911cab258837c6ac6c0ca15"
+          "bytes": 5784835,
+          "lines": 253043,
+          "sha256": "c7e50d2f6e1b46afbbc906c9abf375f58f33c178879dfae72e965935a9565509"
         },
         {
           "path": "ad.mrs",
-          "bytes": 2385226,
+          "bytes": 2384533,
           "lines": null,
-          "sha256": "468f652d4cddf17849c2446654b0d581d1fa9b0faf86ea5621bf36ab83f0fd3a"
+          "sha256": "bf65b04f9d63d7550026eb9e548aa4659ecc7b74f5826fd7dd5791ba0ea40272"
+        },
+        {
+          "path": "ad.lsr",
+          "bytes": 8821351,
+          "lines": 253043,
+          "sha256": "c7d713dc3ac20775f5481caed21877c7a34041b76993f6c84f796a2e7fb476cc"
         }
       ],
       "empty": false
     },
     "cnIP": {
       "behavior": "ipcidr",
-      "format": "mrs",
+      "format": "mrs,lsr",
       "sources": [
         "https://github.com/MetaCubeX/meta-rules-dat/raw/meta/geo/geoip/cn.list",
         "https://github.com/MetaCubeX/meta-rules-dat/raw/meta/geo/geoip/private.list"
@@ -75,6 +87,12 @@
           "bytes": 24866,
           "lines": null,
           "sha256": "557e9a426140d60f056af762e3d56cad0643c0c5afbd27dc84453042ea0ff44e"
+        },
+        {
+          "path": "cnIP.lsr",
+          "bytes": 131932,
+          "lines": 5432,
+          "sha256": "267244d99486ac6995963ed90aaa69860f26346760bd8bda490f56d61b47262b"
         }
       ],
       "empty": false

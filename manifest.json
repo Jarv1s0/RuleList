@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-30T08:58:35+08:00",
-  "generated_at_display": "2026-12-30 08:58:35（北京时间 UTC+08:00）",
+  "generated_at": "2026-12-31T08:41:10+08:00",
+  "generated_at_display": "2026-12-31 08:41:10（北京时间 UTC+08:00）",
   "publish": {
     "branch": "release",
     "rules_dir": "rules"
@@ -43,15 +43,15 @@
       "files": [
         {
           "path": "ad.txt",
-          "bytes": 5778054,
-          "lines": 252715,
-          "sha256": "66c86bd721fd2149f646e480c57fe00903c7f6babd9ffb4e600fb06f7f416baa"
+          "bytes": 5785864,
+          "lines": 253083,
+          "sha256": "ccc4e901b75e3c9e77790ff350b8af4cda6f59792911cab258837c6ac6c0ca15"
         },
         {
           "path": "ad.mrs",
-          "bytes": 2382398,
+          "bytes": 2385226,
           "lines": null,
-          "sha256": "0438d1cbc0200e76607853eef3db01ba1870f347073d2c74370d762f0a4e2715"
+          "sha256": "468f652d4cddf17849c2446654b0d581d1fa9b0faf86ea5621bf36ab83f0fd3a"
         }
       ],
       "empty": false

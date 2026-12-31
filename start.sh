@@ -19,8 +19,8 @@ work_dir=$(yq -r '.work_dir // "./tmp"' "$config_file")
 rm -rf "$work_dir" || true
 mkdir -p "$work_dir"
 
-api_url=$(yq -r '.mihomo.api_url // "https://api.github.com/repos/MetaCubeX/mihomo/releases"' "$config_file")
-start_with=$(yq -r '.mihomo.start_with // "mihomo-linux-amd64-alpha"' "$config_file")
+api_url=$(yq -r '.mihomo.api_url // "https://api.github.com/repos/MetaCubeX/mihomo/releases/latest"' "$config_file")
+start_with=$(yq -r '.mihomo.start_with // "mihomo-linux-amd64-compatible-"' "$config_file")
 end_with=$(yq -r '.mihomo.end_with // ".gz"' "$config_file")
 
 if [ -z "$api_url" ] || [ "$api_url" == "null" ]; then
@@ -41,8 +41,8 @@ if [ $? -ne 0 ]; then
     exit 1
 fi
 
-# 使用 jq -c 强制单行输出，确保 head -n 1 截取的是完整的一行 JSON 对象
-asset_info=$(echo "$api_response" | jq -c ".[] | .assets[] | select(.name | startswith(\"$start_with\") and endswith(\"$end_with\"))" | head -n 1)
+# 使用 jq -c 强制单行输出，兼容 /releases (数组) 与 /releases/latest (单对象)
+asset_info=$(echo "$api_response" | jq -c "(if type == \"array\" then .[] else . end) | .assets[] | select(.name | startswith(\"$start_with\") and endswith(\"$end_with\"))" | head -n 1)
 if [ -z "$asset_info" ] || [ "$asset_info" == "null" ]; then
     echo "错误: 未找到符合条件 ($start_with ... $end_with) 的资源。"
     exit 1

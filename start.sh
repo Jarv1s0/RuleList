@@ -139,7 +139,7 @@ for task in $task_names; do
     esac
 
     # 获取该 task 的所有来源（支持远程 URL 或仓库内本地路径）
-    urls=$(yq -r ".tasks[\"$task\"].src[]? // empty" "$config_file")
+    urls=$(yq -r "(.tasks[\"$task\"].src // []) | .[]" "$config_file")
 
     for src_item in $urls; do
         filename=$(basename "$src_item")

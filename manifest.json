@@ -1,10 +1,11 @@
 {
-  "schema_version": 1,
-  "generated_at": "2026-12-31T10:40:45+08:00",
-  "generated_at_display": "2026-12-31 10:40:45（北京时间 UTC+08:00）",
+  "schema_version": 2,
+  "generated_at": "2026-12-31T12:16:42+08:00",
+  "generated_at_display": "2026-12-31 12:16:42（北京时间 UTC+08:00）",
   "publish": {
     "branch": "release",
-    "rules_dir": "rules"
+    "clash_dir": "clash",
+    "loon_dir": "loon"
   },
   "artifacts": {
     "SteamCN": {
@@ -17,19 +18,19 @@
       ],
       "files": [
         {
-          "path": "SteamCN.txt",
+          "path": "clash/SteamCN.txt",
           "bytes": 645,
           "lines": 28,
           "sha256": "44b558c06cc44cc55a5ebd1deabceb682fb8cb137ed2d8127241d48cf52a54d4"
         },
         {
-          "path": "SteamCN.mrs",
+          "path": "clash/SteamCN.mrs",
           "bytes": 515,
           "lines": null,
           "sha256": "50f03bac0984a732b3d76c41bcb42ef11d415ad0699c37fa2ee20b5d4c68bb62"
         },
         {
-          "path": "SteamCN.lsr",
+          "path": "loon/SteamCN.lsr",
           "bytes": 931,
           "lines": 28,
           "sha256": "a669e83bb34ad0eac716047267ec995d217ad3a928c5b3e6c95e5e52579d2bbc"
@@ -48,19 +49,19 @@
       ],
       "files": [
         {
-          "path": "ad.txt",
+          "path": "clash/ad.txt",
           "bytes": 5784835,
           "lines": 253043,
           "sha256": "c7e50d2f6e1b46afbbc906c9abf375f58f33c178879dfae72e965935a9565509"
         },
         {
-          "path": "ad.mrs",
+          "path": "clash/ad.mrs",
           "bytes": 2384533,
           "lines": null,
           "sha256": "bf65b04f9d63d7550026eb9e548aa4659ecc7b74f5826fd7dd5791ba0ea40272"
         },
         {
-          "path": "ad.lsr",
+          "path": "loon/ad.lsr",
           "bytes": 8821351,
           "lines": 253043,
           "sha256": "c7d713dc3ac20775f5481caed21877c7a34041b76993f6c84f796a2e7fb476cc"
@@ -77,22 +78,22 @@
       ],
       "files": [
         {
-          "path": "cnIP.txt",
-          "bytes": 87171,
-          "lines": 5432,
-          "sha256": "67267066fa73a9657701adf711b5eaab63c77db9e444573072b466659d646d80"
+          "path": "clash/cnIP.txt",
+          "bytes": 87288,
+          "lines": 5435,
+          "sha256": "9ddc8a8f3ca77a7a57f769c587601b916161b65190d86376326cf28cacba9397"
         },
         {
-          "path": "cnIP.mrs",
-          "bytes": 24866,
+          "path": "clash/cnIP.mrs",
+          "bytes": 24759,
           "lines": null,
-          "sha256": "557e9a426140d60f056af762e3d56cad0643c0c5afbd27dc84453042ea0ff44e"
+          "sha256": "57fb5f586587a901fe36756537195c9e4df18191fba3ea97c48b5761eaa76f3b"
         },
         {
-          "path": "cnIP.lsr",
-          "bytes": 131932,
-          "lines": 5432,
-          "sha256": "267244d99486ac6995963ed90aaa69860f26346760bd8bda490f56d61b47262b"
+          "path": "loon/cnIP.lsr",
+          "bytes": 132085,
+          "lines": 5435,
+          "sha256": "01033759c2fb253d3e17082a5bfd6da85df123ed291e27d98939ed93fab3fbd4"
         }
       ],
       "empty": false

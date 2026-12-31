@@ -1,6 +1,6 @@
 # RuleList 规则产物
 
-生成时间：2026-12-31 10:40:45（北京时间 UTC+08:00）
+生成时间：2026-12-31 12:16:42（北京时间 UTC+08:00）
 
 ## 产物列表
 
@@ -8,25 +8,25 @@
 
 - Behavior: `domain`
 - Sources: `3`
-- `SteamCN.txt`：28 lines，645 bytes，https://github.com/Jarv1s0/RuleList/raw/release/rules/SteamCN.txt
-- `SteamCN.mrs`：515 bytes，https://github.com/Jarv1s0/RuleList/raw/release/rules/SteamCN.mrs
-- `SteamCN.lsr`：28 lines，931 bytes，https://github.com/Jarv1s0/RuleList/raw/release/rules/SteamCN.lsr
+- `clash/SteamCN.txt`：28 lines，645 bytes，https://github.com/Jarv1s0/RuleList/raw/release/clash/SteamCN.txt
+- `clash/SteamCN.mrs`：515 bytes，https://github.com/Jarv1s0/RuleList/raw/release/clash/SteamCN.mrs
+- `loon/SteamCN.lsr`：28 lines，931 bytes，https://github.com/Jarv1s0/RuleList/raw/release/loon/SteamCN.lsr
 
 ### ad
 
 - Behavior: `domain`
 - Sources: `4`
-- `ad.txt`：253043 lines，5784835 bytes，https://github.com/Jarv1s0/RuleList/raw/release/rules/ad.txt
-- `ad.mrs`：2384533 bytes，https://github.com/Jarv1s0/RuleList/raw/release/rules/ad.mrs
-- `ad.lsr`：253043 lines，8821351 bytes，https://github.com/Jarv1s0/RuleList/raw/release/rules/ad.lsr
+- `clash/ad.txt`：253043 lines，5784835 bytes，https://github.com/Jarv1s0/RuleList/raw/release/clash/ad.txt
+- `clash/ad.mrs`：2384533 bytes，https://github.com/Jarv1s0/RuleList/raw/release/clash/ad.mrs
+- `loon/ad.lsr`：253043 lines，8821351 bytes，https://github.com/Jarv1s0/RuleList/raw/release/loon/ad.lsr
 
 ### cnIP
 
 - Behavior: `ipcidr`
 - Sources: `2`
-- `cnIP.txt`：5432 lines，87171 bytes，https://github.com/Jarv1s0/RuleList/raw/release/rules/cnIP.txt
-- `cnIP.mrs`：24866 bytes，https://github.com/Jarv1s0/RuleList/raw/release/rules/cnIP.mrs
-- `cnIP.lsr`：5432 lines，131932 bytes，https://github.com/Jarv1s0/RuleList/raw/release/rules/cnIP.lsr
+- `clash/cnIP.txt`：5435 lines，87288 bytes，https://github.com/Jarv1s0/RuleList/raw/release/clash/cnIP.txt
+- `clash/cnIP.mrs`：24759 bytes，https://github.com/Jarv1s0/RuleList/raw/release/clash/cnIP.mrs
+- `loon/cnIP.lsr`：5435 lines，132085 bytes，https://github.com/Jarv1s0/RuleList/raw/release/loon/cnIP.lsr
 
 ## Mihomo rule-providers 配置
 
@@ -36,21 +36,21 @@ rule-providers:
     type: http
     behavior: domain
     format: mrs
-    url: "https://github.com/Jarv1s0/RuleList/raw/release/rules/SteamCN.mrs"
+    url: "https://github.com/Jarv1s0/RuleList/raw/release/clash/SteamCN.mrs"
     path: ./ruleset/SteamCN.mrs
     interval: 86400
   ad:
     type: http
     behavior: domain
     format: mrs
-    url: "https://github.com/Jarv1s0/RuleList/raw/release/rules/ad.mrs"
+    url: "https://github.com/Jarv1s0/RuleList/raw/release/clash/ad.mrs"
     path: ./ruleset/ad.mrs
     interval: 86400
   cnIP:
     type: http
     behavior: ipcidr
     format: mrs
-    url: "https://github.com/Jarv1s0/RuleList/raw/release/rules/cnIP.mrs"
+    url: "https://github.com/Jarv1s0/RuleList/raw/release/clash/cnIP.mrs"
     path: ./ruleset/cnIP.mrs
     interval: 86400
 ```
@@ -59,7 +59,7 @@ rule-providers:
 
 ```ini
 [Rule]
-RULE-SET,https://github.com/Jarv1s0/RuleList/raw/release/rules/SteamCN.lsr,POLICY
-RULE-SET,https://github.com/Jarv1s0/RuleList/raw/release/rules/ad.lsr,POLICY
-RULE-SET,https://github.com/Jarv1s0/RuleList/raw/release/rules/cnIP.lsr,POLICY,no-resolve
+RULE-SET,https://github.com/Jarv1s0/RuleList/raw/release/loon/SteamCN.lsr,POLICY
+RULE-SET,https://github.com/Jarv1s0/RuleList/raw/release/loon/ad.lsr,POLICY
+RULE-SET,https://github.com/Jarv1s0/RuleList/raw/release/loon/cnIP.lsr,POLICY,no-resolve
 ```

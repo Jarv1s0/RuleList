@@ -33,14 +33,20 @@ def parse_formats(rule_format):
     return {item.strip() for item in str(rule_format).split(",") if item.strip()}
 
 
-def artifact_files(output_dir, task_name, rule_format):
+def artifact_files(output_dir, task_name, rule_format, clash_dir="clash", loon_dir="loon"):
     formats = parse_formats(rule_format)
-    files = [output_dir / f"{task_name}.txt"]
+    candidates = [
+        (f"{clash_dir}/{task_name}.txt", output_dir / clash_dir / f"{task_name}.txt"),
+    ]
     if "mrs" in formats:
-        files.append(output_dir / f"{task_name}.mrs")
+        candidates.append(
+            (f"{clash_dir}/{task_name}.mrs", output_dir / clash_dir / f"{task_name}.mrs")
+        )
     if "lsr" in formats:
-        files.append(output_dir / f"{task_name}.lsr")
-    return [path for path in files if path.exists()]
+        candidates.append(
+            (f"{loon_dir}/{task_name}.lsr", output_dir / loon_dir / f"{task_name}.lsr")
+        )
+    return [(rel_path, full_path) for rel_path, full_path in candidates if full_path.exists()]
 
 
 def format_generated_at_display(generated_at, timezone_name):
@@ -56,16 +62,17 @@ def format_generated_at_display(generated_at, timezone_name):
     return f"{generated_at:%Y-%m-%d %H:%M:%S}（{timezone_label}）"
 
 
-def build_manifest(config, output_dir, publish_branch, rules_dir):
+def build_manifest(config, output_dir, publish_branch, clash_dir="clash", loon_dir="loon"):
     generated_at = datetime.now(timezone.utc).astimezone()
     timezone_name = (config.get("git") or {}).get("timezone") or os.environ.get("TZ") or "Asia/Shanghai"
     manifest = {
-        "schema_version": 1,
+        "schema_version": 2,
         "generated_at": generated_at.isoformat(timespec="seconds"),
         "generated_at_display": format_generated_at_display(generated_at, timezone_name),
         "publish": {
             "branch": publish_branch,
-            "rules_dir": rules_dir,
+            "clash_dir": clash_dir,
+            "loon_dir": loon_dir,
         },
         "artifacts": {},
     }
@@ -74,10 +81,10 @@ def build_manifest(config, output_dir, publish_branch, rules_dir):
         behavior = task.get("behavior") or "domain"
         rule_format = task.get("format") or "mrs,lsr"
         files = []
-        for path in artifact_files(output_dir, task_name, rule_format):
+        for rel_path, path in artifact_files(output_dir, task_name, rule_format, clash_dir, loon_dir):
             files.append(
                 {
-                    "path": path.name,
+                    "path": rel_path,
                     "bytes": path.stat().st_size,
                     "lines": file_lines(path),
                     "sha256": file_sha256(path),
@@ -141,6 +148,7 @@ def write_readme(path, manifest, raw_base_url):
         selected = mrs_file or (item["files"][0] if item["files"] else None)
         if selected is None:
             continue
+        local_name = Path(selected["path"]).name
         lines.extend(
             [
                 f"  {task_name}:",
@@ -148,7 +156,7 @@ def write_readme(path, manifest, raw_base_url):
                 f"    behavior: {item['behavior']}",
                 f"    format: {provider_format(selected['path'])}",
                 f"    url: \"{raw_base_url}/{selected['path']}\"",
-                f"    path: ./ruleset/{selected['path']}",
+                f"    path: ./ruleset/{local_name}",
                 "    interval: 86400",
             ]
         )
@@ -182,10 +190,11 @@ def main():
     config = json.loads(os.environ["CONFIG_JSON"])
     output_dir = Path(os.environ["OUTPUT_DIR"])
     publish_branch = os.environ["PUBLISH_BRANCH"]
-    rules_dir = os.environ["RULES_DIR"]
+    clash_dir = os.environ.get("CLASH_DIR", "clash")
+    loon_dir = os.environ.get("LOON_DIR", "loon")
     raw_base_url = os.environ["RAW_BASE_URL"]
 
-    manifest = build_manifest(config, output_dir, publish_branch, rules_dir)
+    manifest = build_manifest(config, output_dir, publish_branch, clash_dir, loon_dir)
     (output_dir / "manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",

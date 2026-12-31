@@ -1,7 +1,7 @@
 # 规则任务配置
 # 通用默认项（无需重复书写）：
 #   behavior: domain  |  format: mrs,lsr
-#   发布分支: release  |  产物目录: rules  |  Mihomo 源: MetaCubeX/mihomo alpha
+#   发布分支: release  |  产物目录: clash/、loon/  |  Mihomo 源: MetaCubeX/mihomo latest
 # 如需覆盖默认值，可按需在顶层添加 publish / mihomo / git，或在任务内添加 behavior / format / include / rewrite / exclude / exclude_regex
 
 tasks:

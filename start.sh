@@ -92,27 +92,33 @@ echo "Mihomo 已就绪: $work_dir/mihomo"
 
 output_dir=$(yq -r '.output_dir // "./out"' "$config_file")
 rm -rf "$output_dir" || true
-mkdir -p "$output_dir"
 
 publish_branch=$(yq -r '.publish.branch // "release"' "$config_file")
-rules_dir=$(yq -r '.publish.rules_dir // "rules"' "$config_file")
+clash_dir=$(yq -r '.publish.clash_dir // "clash"' "$config_file")
+loon_dir=$(yq -r '.publish.loon_dir // "loon"' "$config_file")
 raw_base_url=$(yq -r '.publish.raw_base_url // ""' "$config_file")
 
-if [ -z "$rules_dir" ] || [ "$rules_dir" == "null" ]; then
-    rules_dir="rules"
+if [ -z "$clash_dir" ] || [ "$clash_dir" == "null" ]; then
+    clash_dir="clash"
+fi
+
+if [ -z "$loon_dir" ] || [ "$loon_dir" == "null" ]; then
+    loon_dir="loon"
 fi
 
 if [ -z "$publish_branch" ] || [ "$publish_branch" == "null" ]; then
     publish_branch="release"
 fi
 
+mkdir -p "$output_dir/$clash_dir" "$output_dir/$loon_dir"
+
 if [ -z "$raw_base_url" ] || [ "$raw_base_url" == "null" ]; then
     origin_url=$(git config --get remote.origin.url || true)
     repo_path=$(echo "$origin_url" | sed -E 's#^git@github.com:##; s#^https://github.com/##; s#\.git$##')
     if [[ "$repo_path" == */* ]]; then
-        raw_base_url="https://github.com/${repo_path}/raw/${publish_branch}/${rules_dir}"
+        raw_base_url="https://github.com/${repo_path}/raw/${publish_branch}"
     else
-        raw_base_url="${rules_dir}"
+        raw_base_url="."
     fi
 fi
 
@@ -175,7 +181,9 @@ for task in $task_names; do
         fi
     done
 
-    output_file="$output_dir/${task}.txt"
+    output_file="$output_dir/$clash_dir/${task}.txt"
+    lsr_output_file="$output_dir/$loon_dir/${task}.lsr"
+    mrs_output_file="$output_dir/$clash_dir/${task}.mrs"
     echo "清理格式、处理 Classical 规则前缀 (Domain & IP)..."
     
     # 1. 优先删除前导/尾随空格，删除注释和空行
@@ -194,9 +202,9 @@ for task in $task_names; do
 
     task_json=$(yq -o=json ".tasks[\"$task\"]" "$config_file")
     if [ "$need_lsr" == "true" ]; then
-        TASK_CONFIG_JSON="$task_json" python3 scripts/process_rules.py "$behavior" "$work_dir/tmp.txt" "$output_file" --lsr "$output_dir/${task}.lsr"
+        TASK_CONFIG_JSON="$task_json" python3 scripts/process_rules.py "$behavior" "$work_dir/tmp.txt" "$output_file" --lsr "$lsr_output_file"
         echo "生成文件: $output_file (总行数: $(wc -l < "$output_file"))"
-        echo "生成文件: ${task}.lsr (总行数: $(wc -l < "$output_dir/${task}.lsr"))"
+        echo "生成文件: $lsr_output_file (总行数: $(wc -l < "$lsr_output_file"))"
     else
         TASK_CONFIG_JSON="$task_json" python3 scripts/process_rules.py "$behavior" "$work_dir/tmp.txt" "$output_file"
         echo "生成文件: $output_file (总行数: $(wc -l < "$output_file"))"
@@ -204,8 +212,8 @@ for task in $task_names; do
 
     if [ "$need_mrs" == "true" ]; then
         echo "转换为 mrs 格式"
-        $work_dir/mihomo convert-ruleset $behavior text "$output_file" "$output_dir/${task}.mrs"
-        echo "生成文件: ${task}.mrs (文件大小: $(du -h "$output_dir/${task}.mrs" | awk '{print $1}'))"
+        $work_dir/mihomo convert-ruleset $behavior text "$output_file" "$mrs_output_file"
+        echo "生成文件: $mrs_output_file (文件大小: $(du -h "$mrs_output_file" | awk '{print $1}'))"
     fi
     rm -f "$work_dir/tmp.txt"
 done
@@ -216,12 +224,12 @@ echo "---------------------------------------"
 
 echo "正在生成产物清单和使用说明..."
 CONFIG_JSON=$(yq -o=json '.' "$config_file")
-export CONFIG_JSON OUTPUT_DIR="$output_dir" PUBLISH_BRANCH="$publish_branch" RULES_DIR="$rules_dir" RAW_BASE_URL="$raw_base_url"
+export CONFIG_JSON OUTPUT_DIR="$output_dir" PUBLISH_BRANCH="$publish_branch" CLASH_DIR="$clash_dir" LOON_DIR="$loon_dir" RAW_BASE_URL="$raw_base_url"
 python3 scripts/release.py
 
 current_branch=$(git rev-parse --abbrev-ref HEAD)
 
-echo "开始部署规则到分支: $publish_branch，目录: $rules_dir"
+echo "开始部署规则到分支: $publish_branch，目录: $clash_dir/, $loon_dir/"
 
 if [ "$publish_branch" == "$current_branch" ]; then
     echo "错误: publish.branch 不能等于当前源码分支，否则会覆盖源码分支根目录 README.md。"
@@ -229,12 +237,14 @@ if [ "$publish_branch" == "$current_branch" ]; then
     exit 1
 fi
 
-copy_rule_outputs() {
-    target_dir="$1"
-    find "$output_dir" -maxdepth 1 -type f \
-        ! -name "README.md" \
-        ! -name "manifest.json" \
-        -exec cp {} "$target_dir/" \;
+sync_dir_outputs() {
+    src_dir="$1"
+    target_dir="$2"
+    mkdir -p "$target_dir"
+    find "$target_dir" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+    if [ -d "$src_dir" ]; then
+        find "$src_dir" -maxdepth 1 -type f -exec cp {} "$target_dir/" \;
+    fi
 }
 
 if [ -n "$GITHUB_TOKEN" ]; then
@@ -265,10 +275,9 @@ else
     )
 fi
 
-deploy_target="$publish_worktree/$rules_dir"
-mkdir -p "$deploy_target"
-find "$deploy_target" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-copy_rule_outputs "$deploy_target"
+sync_dir_outputs "$output_dir/$clash_dir" "$publish_worktree/$clash_dir"
+sync_dir_outputs "$output_dir/$loon_dir" "$publish_worktree/$loon_dir"
+rm -rf "$publish_worktree/rules"
 cp "$output_dir/README.md" "$publish_worktree/README.md"
 rm -f "$publish_worktree/artifacts-manifest.json"
 cp "$output_dir/manifest.json" "$publish_worktree/manifest.json"
@@ -277,7 +286,8 @@ cp "$output_dir/manifest.json" "$publish_worktree/manifest.json"
     cd "$publish_worktree"
     echo "正在准备 Git 提交..."
     git rm -f --ignore-unmatch artifacts-manifest.json >/dev/null 2>&1 || true
-    git add "$rules_dir" README.md manifest.json
+    git rm -rf --ignore-unmatch rules >/dev/null 2>&1 || true
+    git add "$clash_dir" "$loon_dir" README.md manifest.json
 
     if git diff --staged --quiet; then
         echo "规则无变化，跳过提交和推送。"

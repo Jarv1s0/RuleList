@@ -8,7 +8,10 @@
 
 发布分支：[`release`](https://github.com/Jarv1s0/RuleList/tree/release)
 
-规则文件目录：[`release/rules`](https://github.com/Jarv1s0/RuleList/tree/release/rules)
+规则文件目录：
+
+- Clash / Mihomo（`.mrs` / `.txt`）：[`release/clash`](https://github.com/Jarv1s0/RuleList/tree/release/clash)
+- Loon（`.lsr`）：[`release/loon`](https://github.com/Jarv1s0/RuleList/tree/release/loon)
 
 发布说明和索引：
 
@@ -18,8 +21,8 @@
 Raw URL 示例：
 
 ```text
-https://github.com/Jarv1s0/RuleList/raw/release/rules/SteamCN.mrs
-https://github.com/Jarv1s0/RuleList/raw/release/rules/SteamCN.lsr
+https://github.com/Jarv1s0/RuleList/raw/release/clash/SteamCN.mrs
+https://github.com/Jarv1s0/RuleList/raw/release/loon/SteamCN.lsr
 ```
 
 ## 主分支文件
@@ -59,7 +62,7 @@ https://github.com/Jarv1s0/RuleList/raw/release/rules/SteamCN.lsr
 
 入口配置文件是 `config.yaml`，默认只需维护 `tasks` 字段。未填写的通用项会自动采用默认值：
 
-- 全局默认：`work_dir: "./tmp"`、`output_dir: "./out"`、`publish.branch: "release"`、`publish.rules_dir: "rules"`、`mihomo` 官方 alpha Linux amd64 源、`git` 提交身份与东八区时区（均支持按需在顶层覆盖）。
+- 全局默认：`work_dir: "./tmp"`、`output_dir: "./out"`、`publish.branch: "release"`、`publish.clash_dir: "clash"`、`publish.loon_dir: "loon"`、`mihomo` 官方 latest Linux amd64 compatible 源、`git` 提交身份与东八区时区（均支持按需在顶层覆盖）。
 - 任务默认：`behavior: "domain"`、`format: "mrs,lsr"`，只需为 `ipcidr` 任务显式声明 `behavior: ipcidr`。
 
 任务字段说明：

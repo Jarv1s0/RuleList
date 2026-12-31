@@ -1,6 +1,9 @@
+import tempfile
 import unittest
+from pathlib import Path
 
 from process_rules import process_domain_rules, process_ipcidr_rules, render_lsr
+from release import build_manifest, write_readme
 
 
 class TestProcessRules(unittest.TestCase):
@@ -75,6 +78,38 @@ class TestProcessRules(unittest.TestCase):
                 "IP-CIDR6,2400:da00::/32",
             ],
         )
+
+    def test_release_splits_clash_and_loon_directories(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp)
+            (out_dir / "clash").mkdir()
+            (out_dir / "loon").mkdir()
+            (out_dir / "clash" / "SteamCN.txt").write_text("+.steamcontent.com\n", encoding="utf-8")
+            (out_dir / "clash" / "SteamCN.mrs").write_bytes(b"mrs-bytes")
+            (out_dir / "loon" / "SteamCN.lsr").write_text(
+                "DOMAIN-SUFFIX,steamcontent.com\n", encoding="utf-8"
+            )
+
+            config = {"tasks": {"SteamCN": {"src": ["https://example.com/steam.list"]}}}
+            manifest = build_manifest(config, out_dir, "release", "clash", "loon")
+            paths = [item["path"] for item in manifest["artifacts"]["SteamCN"]["files"]]
+            self.assertEqual(
+                paths,
+                ["clash/SteamCN.txt", "clash/SteamCN.mrs", "loon/SteamCN.lsr"],
+            )
+
+            readme_path = out_dir / "README.md"
+            write_readme(readme_path, manifest, "https://github.com/Jarv1s0/RuleList/raw/release")
+            readme = readme_path.read_text(encoding="utf-8")
+            self.assertIn(
+                'url: "https://github.com/Jarv1s0/RuleList/raw/release/clash/SteamCN.mrs"',
+                readme,
+            )
+            self.assertIn("path: ./ruleset/SteamCN.mrs", readme)
+            self.assertIn(
+                "RULE-SET,https://github.com/Jarv1s0/RuleList/raw/release/loon/SteamCN.lsr,POLICY",
+                readme,
+            )
 
 
 if __name__ == "__main__":

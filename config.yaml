@@ -1,62 +1,38 @@
-# 基础配置
-work_dir: "./tmp"
-output_dir: "./out"
+# 规则任务配置
+# 通用默认项（无需重复书写）：
+#   behavior: domain  |  format: mrs,lsr
+#   发布分支: release  |  产物目录: rules  |  Mihomo 源: MetaCubeX/mihomo alpha
+# 如需覆盖默认值，可按需在顶层添加 publish / mihomo / git，或在任务内添加 behavior / format / include / rewrite / exclude / exclude_regex
 
-# 发布配置
-publish:
-  branch: "release"
-  rules_dir: "rules"
-  raw_base_url: "https://github.com/Jarv1s0/RuleList/raw/release/rules"
-
-# Mihomo 配置
-mihomo:
-  api_url: "https://api.github.com/repos/MetaCubeX/mihomo/releases"
-  start_with: "mihomo-linux-amd64-alpha"
-  end_with: ".gz"
-
-# Git 配置
-git:
-  user_email: "linkai0320@gmail.com"
-  user_name: "MiaoBot"
-  timezone: "Asia/Shanghai"
-
-# 任务配置
 tasks:
   ad:
-    behavior: "domain"
-    format: "mrs"
-    src: 
+    src:
       - "https://github.com/privacy-protection-tools/anti-AD/raw/refs/heads/master/anti-ad-clash.yaml"
       - "https://github.com/Cats-Team/AdRules/raw/refs/heads/main/adrules_domainset.txt"
       - "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/category-httpdns-cn@ads.list"
       - "https://github.com/ignaciocastro/a-dove-is-dumb/raw/refs/heads/main/pihole.txt"
-    rewrite: # 重写逻辑 (仅做替换；键为后缀，值为替换后的规则)
-      ".wns.windows.com": "+.wns.windows.com"
-      ".xx.fbcdn.net.iberostar.com": "+.xx.fbcdn.net.iberostar.com"
-      ".p2l.info": "+.p2l.info"
-      ".apps.iocnt.de": "+.apps.iocnt.de"
-    exclude: # 排除规则 (完整匹配或后缀匹配；统一承担删除逻辑)
-      - ".wo.com.cn"
-    exclude_regex: # 正则排除
+    rewrite:
+      wns.windows.com: "+.wns.windows.com"
+      xx.fbcdn.net.iberostar.com: "+.xx.fbcdn.net.iberostar.com"
+      p2l.info: "+.p2l.info"
+      net.mydays.de: "+.net.mydays.de"
+      net.anwalt.de: "+.net.anwalt.de"
+      apps.iocnt.de: "+.apps.iocnt.de"
+    exclude:
+      - "wo.com.cn"
+    exclude_regex:
       - '^\+\.data-.*\.apps\.iocnt\.de$'
 
   SteamCN:
-    behavior: "domain"
-    format: "mrs"
     src:
       - "https://github.com/MetaCubeX/meta-rules-dat/raw/meta/geo/geosite/steam@cn.list"
       - "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/Game/GameDownloadCN/GameDownloadCN.list"
       - "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/SteamCN/SteamCN.yaml"
-    exclude: # 排除规则 (完整匹配或后缀匹配；统一承担删除逻辑)
-      - "+.steamusercontent.com"
-      - ".dsp.mp.microsoft.com"
-      - ".wns.windows.com"
-      - ".100.in-addr.arpa"
-      - ".download.prss.microsoft.com"
+    exclude:
+      - "steamusercontent.com"
 
   cnIP:
-    behavior: "ipcidr"
-    format: "mrs"
+    behavior: ipcidr
     src:
       - "https://github.com/MetaCubeX/meta-rules-dat/raw/meta/geo/geoip/cn.list"
       - "https://github.com/MetaCubeX/meta-rules-dat/raw/meta/geo/geoip/private.list"

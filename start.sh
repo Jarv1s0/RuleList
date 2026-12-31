@@ -15,13 +15,13 @@ for cmd in yq jq curl wget gunzip sha256sum git python3 mktemp; do
     fi
 done
 
-work_dir=$(yq -r '.work_dir' "$config_file")
+work_dir=$(yq -r '.work_dir // "./tmp"' "$config_file")
 rm -rf "$work_dir" || true
 mkdir -p "$work_dir"
 
-api_url=$(yq -r '.mihomo.api_url' "$config_file")
-start_with=$(yq -r '.mihomo.start_with' "$config_file")
-end_with=$(yq -r '.mihomo.end_with' "$config_file")
+api_url=$(yq -r '.mihomo.api_url // "https://api.github.com/repos/MetaCubeX/mihomo/releases"' "$config_file")
+start_with=$(yq -r '.mihomo.start_with // "mihomo-linux-amd64-alpha"' "$config_file")
+end_with=$(yq -r '.mihomo.end_with // ".gz"' "$config_file")
 
 if [ -z "$api_url" ] || [ "$api_url" == "null" ]; then
     echo "错误: 无法从 YAML 中解析配置，请检查配置文件格式。"
@@ -90,11 +90,11 @@ fi
 chmod +x "$work_dir/mihomo"
 echo "Mihomo 已就绪: $work_dir/mihomo"
 
-output_dir=$(yq -r '.output_dir' "$config_file")
+output_dir=$(yq -r '.output_dir // "./out"' "$config_file")
 rm -rf "$output_dir" || true
 mkdir -p "$output_dir"
 
-publish_branch=$(yq -r '.publish.branch // ""' "$config_file")
+publish_branch=$(yq -r '.publish.branch // "release"' "$config_file")
 rules_dir=$(yq -r '.publish.rules_dir // "rules"' "$config_file")
 raw_base_url=$(yq -r '.publish.raw_base_url // ""' "$config_file")
 
@@ -124,15 +124,10 @@ for task in $task_names; do
     echo "---------------------------------------"
     echo "正在处理任务: $task"
     rm -f "$work_dir/tmp.txt"
+    : > "$work_dir/tmp.txt"
 
-    # 获取该 task 的所有下载链接
-    urls=$(yq -r ".tasks.$task.src[]" "$config_file")
-    behavior=$(yq -r ".tasks[\"$task\"].behavior // \"\"" "$config_file")
-
-    if [ -z "$behavior" ]; then
-        echo "错误: 任务 $task 未配置 behavior，请在 config.yaml 中显式指定 domain 或 ipcidr。"
-        exit 1
-    fi
+    behavior=$(yq -r ".tasks[\"$task\"].behavior // \"domain\"" "$config_file")
+    rule_format=$(yq -r ".tasks[\"$task\"].format // \"mrs,lsr\"" "$config_file")
 
     case "$behavior" in
         domain|ipcidr)
@@ -143,24 +138,26 @@ for task in $task_names; do
             ;;
     esac
 
-    # 如果 YAML 中没有 custom_script，yq 可能会返回 null，这里做处理
-    custom_script_content=$(yq -r ".tasks.$task.custom_script" "$config_file")
-    
-    # 在 Bash 中判断：如果是 null 则视为空字符串
-    if [ "$custom_script_content" == "null" ]; then
-        custom_script_content=""
-    fi
-    
-    export CUSTOM_SCRIPT="$custom_script_content"
+    # 获取该 task 的所有来源（支持远程 URL 或仓库内本地路径）
+    urls=$(yq -r ".tasks[\"$task\"].src[]? // empty" "$config_file")
 
-    for url in $urls; do
-        echo "正在下载: $url"
-        filename=$(basename "$url")
+    for src_item in $urls; do
+        filename=$(basename "$src_item")
         download_path="$work_dir/$filename"
-        
-        if ! wget -q -O "$download_path" "$url"; then
-            echo "错误: 下载失败 $url，退出..."
-            exit 1
+
+        if [[ "$src_item" == http://* || "$src_item" == https://* ]]; then
+            echo "正在下载: $src_item"
+            if ! wget -q -O "$download_path" "$src_item"; then
+                echo "错误: 下载失败 $src_item，退出..."
+                exit 1
+            fi
+        else
+            echo "正在读取本地规则: $src_item"
+            if [ ! -f "$src_item" ]; then
+                echo "错误: 找不到本地规则文件 $src_item，退出..."
+                exit 1
+            fi
+            cp "$src_item" "$download_path"
         fi
 
         # 处理不同格式
@@ -192,193 +189,19 @@ for task in $task_names; do
     # 将 IP-CIDR,1.1.1.0/24,no-resolve 转换为 1.1.1.0/24
     sed -i -E 's/^(IP-CIDR6?)[,:]([^,]+).*/\2/gi' "$work_dir/tmp.txt"
 
-    if [ "$behavior" == "ipcidr" ]; then
-        echo "类型：IP/CIDR 网段 (由配置指定，启用语义合并)"
-        # 使用 Python ipaddress 模块进行 CIDR 合并
-        python3 - "$work_dir/tmp.txt" "$output_file" <<-'EOF'
-import sys
-import ipaddress
+    need_mrs=$(echo ",$rule_format," | tr -d '[:space:]' | grep -q ",mrs," && echo "true" || echo "false")
+    need_lsr=$(echo ",$rule_format," | tr -d '[:space:]' | grep -q ",lsr," && echo "true" || echo "false")
 
-input_path = sys.argv[1]
-output_path = sys.argv[2]
-print(f"Python (IP模式) 正在读取: {input_path}")
-
-ipv4_nets = []
-ipv6_nets = []
-
-try:
-    with open(input_path, 'r', encoding='utf-8') as f:
-        for line in f:
-            line = line.strip()
-            if not line: continue
-            try:
-                # strict=False 允许非规范写法
-                net = ipaddress.ip_network(line, strict=False)
-                if net.version == 4:
-                    ipv4_nets.append(net)
-                else:
-                    ipv6_nets.append(net)
-            except ValueError:
-                pass
-
-    merged_v4 = list(ipaddress.collapse_addresses(ipv4_nets))
-    merged_v6 = list(ipaddress.collapse_addresses(ipv6_nets))
-
-    merged_v4.sort()
-    merged_v6.sort()
-
-    print(f"Python (IP模式) 正在写入: {output_path}")
-    with open(output_path, 'w', encoding='utf-8', newline='\n') as f:
-        for net in merged_v4:
-            f.write(str(net) + '\n')
-        for net in merged_v6:
-            f.write(str(net) + '\n')
-
-except FileNotFoundError:
-    print(f"错误: 找不到文件 {input_path}")
-    sys.exit(1)
-except Exception as e:
-    print(f"发生未知错误: {e}")
-    sys.exit(1)
-EOF
-        if [ $? -eq 0 ]; then
-            echo "生成文件: $output_file (总行数: $(wc -l < "$output_file"))"
-        else
-            echo "错误：IP 处理脚本执行失败"
-            exit 1
-        fi
-
+    task_json=$(yq -o=json ".tasks[\"$task\"]" "$config_file")
+    if [ "$need_lsr" == "true" ]; then
+        TASK_CONFIG_JSON="$task_json" python3 scripts/process_rules.py "$behavior" "$work_dir/tmp.txt" "$output_file" --lsr "$output_dir/${task}.lsr"
+        echo "生成文件: $output_file (总行数: $(wc -l < "$output_file"))"
+        echo "生成文件: ${task}.lsr (总行数: $(wc -l < "$output_dir/${task}.lsr"))"
     else
-        echo "类型：域名列表 (由配置指定)"
-
-        # 使用 yq 将任务配置转为 JSON 并导出
-        # 移除 yq 不支持的 -c 参数（那是 jq 的参数），改用 -o=json 标志位前置
-        task_json=$(yq -o=json ".tasks[\"$task\"]" "$config_file")
-        export TASK_CONFIG_JSON="$task_json"
-
-        # 让 Python 全权负责：读取 -> 转换 -> 过滤 -> 最终去重 -> 写入
-        python3 - "$work_dir/tmp.txt" "$output_file" <<-'EOF'
-import sys
-import re
-import os
-import json
-
-input_path = sys.argv[1]
-output_path = sys.argv[2]
-
-def get_clean_domain(domain_str):
-    return re.sub(r'^[\+\*\.]+', '', domain_str)
-
-def deduplicate_domains(raw_lines):
-    """标准的父域名去重算法"""
-    # 按干净域名的长度排序，确保父域名先被处理
-    raw_lines.sort(key=lambda x: len(get_clean_domain(x)))
-    
-    roots = set()
-    result = []
-    
-    for line in raw_lines:
-        clean = get_clean_domain(line)
-        parts = clean.split('.')
-        is_redundant = False
-        
-        # 检查自己或任何父域名是否已在 roots 中
-        if clean in roots:
-            is_redundant = True
-        else:
-            for i in range(1, len(parts)):
-                parent = ".".join(parts[i:])
-                if parent in roots:
-                    is_redundant = True
-                    break
-        
-        if not is_redundant:
-            result.append(line)
-            roots.add(clean)
-    return result
-
-try:
-    # 1. 从环境变量加载 JSON 配置 (无需 yaml 模块)
-    task_conf_str = os.environ.get('TASK_CONFIG_JSON', '{}')
-    task_conf = json.loads(task_conf_str)
-    
-    rewrite_conf = task_conf.get('rewrite', {}) or {}
-    exclude_list = list(task_conf.get('exclude', []) or [])
-    exclude_regex = task_conf.get('exclude_regex', []) or []
-    custom_code = task_conf.get('custom_script', '') or ""
-
-    # 统一配置语义：rewrite 只负责替换，删除统一放到 exclude。
-    # 这里做严格校验，避免把删除规则误写进 rewrite 后静默产生脏数据。
-    if rewrite_conf:
-        for suffix, replacement in rewrite_conf.items():
-            if replacement is None or not isinstance(replacement, str) or not replacement.strip():
-                raise ValueError(
-                    f"rewrite 配置非法: {suffix} 的替换值不能为空，请将删除规则写入 exclude"
-                )
-
-    # 2. 读取原始数据
-    domains = []
-    if os.path.exists(input_path):
-        with open(input_path, 'r', encoding='utf-8') as f:
-            for line in f:
-                line = line.strip()
-                if line: domains.append(line)
-
-    # 3. 处理 rewrite (仅负责后缀替换，不承担删除)
-    if rewrite_conf:
-        rewritten_domains = []
-        rewrite_suffixes = tuple(rewrite_conf.keys())
-        for d in domains:
-            matched = False
-            for s in rewrite_suffixes:
-                if d.endswith(s):
-                    replacement = rewrite_conf[s]
-                    rewritten_domains.append(replacement)
-                    matched = True
-                    break
-            if not matched:
-                rewritten_domains.append(d)
-        domains = rewritten_domains
-
-    # 4. 处理 exclude (完整匹配或后缀匹配；统一承担删除)
-    if exclude_list:
-        exclude_tuple = tuple(exclude_list)
-        domains = [d for d in domains if not (d in exclude_list or d.endswith(exclude_tuple))]
-
-    # 5. 处理 exclude_regex
-    if exclude_regex:
-        regex_patterns = [re.compile(p) for p in exclude_regex]
-        domains = [d for d in domains if not any(p.search(d) for p in regex_patterns)]
-
-    # 6. 执行旧有的自定义脚本 (如果仍然存在)
-    if custom_code and custom_code.strip():
-        try:
-            exec_locals = {'domains': domains, 're': re}
-            exec(custom_code, {}, exec_locals)
-            domains = exec_locals['domains']
-        except Exception as e:
-            print(f"  -> [警告] 自定义脚本执行失败: {e}")
-
-    # 7. 最终去重 (核心：确保所有来源的规则都经过一致性去重)
-    domains = deduplicate_domains(domains)
-
-    # 8. 写入文件
-    with open(output_path, 'w', encoding='utf-8', newline='\n') as f:
-        f.write("\n".join(domains) + ("\n" if domains else ""))
-
-except Exception as e:
-    print(f"Python 处理发生错误: {e}")
-    sys.exit(1)
-EOF
-        if [ $? -eq 0 ]; then
-            echo "生成文件: $output_file (总行数: $(wc -l < "$output_file"))"
-        else
-            echo "错误：域名脚本执行失败"
-            exit 1
-        fi
+        TASK_CONFIG_JSON="$task_json" python3 scripts/process_rules.py "$behavior" "$work_dir/tmp.txt" "$output_file"
+        echo "生成文件: $output_file (总行数: $(wc -l < "$output_file"))"
     fi
 
-    need_mrs=$(yq -r ".tasks.$task.format" "$config_file" | grep -q "mrs" && echo "true" || echo "false")
     if [ "$need_mrs" == "true" ]; then
         echo "转换为 mrs 格式"
         $work_dir/mihomo convert-ruleset $behavior text "$output_file" "$output_dir/${task}.mrs"
@@ -415,8 +238,8 @@ copy_rule_outputs() {
 }
 
 if [ -n "$GITHUB_TOKEN" ]; then
-    git config --global user.name "$(yq -r '.git.user_name' "$config_file")"
-    git config --global user.email "$(yq -r '.git.user_email' "$config_file")"
+    git config --global user.name "$(yq -r '.git.user_name // "MiaoBot"' "$config_file")"
+    git config --global user.email "$(yq -r '.git.user_email // "linkai0320@gmail.com"' "$config_file")"
 fi
 
 publish_worktree=$(mktemp -d)

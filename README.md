@@ -1,6 +1,6 @@
 # RuleList
 
-自动下载、清洗并转换规则源，生成 Mihomo 可用的 `rule-providers` 规则集。
+自动下载、清洗并转换规则源，生成 Mihomo 可用的 `rule-providers`（`.mrs`）与 Loon 可用的远程分流规则（`.lsr`）。
 
 主分支 `main` 只保留源码、配置和自动化脚本；生成结果发布到 `release` 分支，避免规则产物污染源码历史。
 
@@ -19,6 +19,7 @@ Raw URL 示例：
 
 ```text
 https://github.com/Jarv1s0/RuleList/raw/release/rules/SteamCN.mrs
+https://github.com/Jarv1s0/RuleList/raw/release/rules/SteamCN.lsr
 ```
 
 ## 主分支文件
@@ -27,8 +28,8 @@ https://github.com/Jarv1s0/RuleList/raw/release/rules/SteamCN.mrs
 .
 |-- .github/workflows/mrs.yml  GitHub Actions 工作流
 |-- config.yaml                规则源、发布分支和 Mihomo 下载配置
-|-- scripts/release.py
-|                               生成 release README 和 manifest
+|-- scripts/process_rules.py     域名与 IP 规则清洗、排除与去重
+|-- scripts/release.py           生成 release README 和 manifest
 |-- start.sh                   主构建脚本
 |-- LICENSE
 `-- README.md
@@ -50,34 +51,24 @@ https://github.com/Jarv1s0/RuleList/raw/release/rules/SteamCN.mrs
 2. 执行 `bash ./start.sh`
 3. 下载 Mihomo release 二进制并校验 SHA-256
 4. 下载并清洗 `config.yaml` 中配置的规则源
-5. 生成 `*.txt` 和 `*.mrs`
+5. 生成 `*.txt`、`*.mrs` 与 `*.lsr`
 6. 生成 release 根目录的 `README.md` 和 `manifest.json`
 7. 将产物提交并推送到 `release` 分支
 
 ## 配置说明
 
-入口配置文件是 `config.yaml`。
+入口配置文件是 `config.yaml`，默认只需维护 `tasks` 字段。未填写的通用项会自动采用默认值：
 
-发布配置：
+- 全局默认：`work_dir: "./tmp"`、`output_dir: "./out"`、`publish.branch: "release"`、`publish.rules_dir: "rules"`、`mihomo` 官方 alpha Linux amd64 源、`git` 提交身份与东八区时区（均支持按需在顶层覆盖）。
+- 任务默认：`behavior: "domain"`、`format: "mrs,lsr"`，只需为 `ipcidr` 任务显式声明 `behavior: ipcidr`。
 
-```yaml
-publish:
-  branch: "release"
-  rules_dir: "rules"
-  raw_base_url: "https://github.com/Jarv1s0/RuleList/raw/release/rules"
-```
+任务字段说明：
 
-任务配置位于 `tasks`。每个任务至少需要：
-
-- `behavior`：`domain` 或 `ipcidr`
-- `format`：当前使用 `mrs`
-- `src`：规则源 URL 列表
-
-域名任务支持：
-
-- `rewrite`：按后缀替换规则
-- `exclude`：按完整匹配或后缀匹配删除规则
-- `exclude_regex`：按正则删除规则
+- `src`：规则源列表，同时支持远程 URL 与仓库内本地路径（如 `custom/direct.list`）
+- `include`：直接在配置中内联追加少量域名或 CIDR
+- `exclude`：按根域名与子域名匹配剔除（直接写域名即可，如 `steamusercontent.com`）；IP 任务支持 CIDR 排除
+- `rewrite`：按根域名与子域名匹配替换（仅域名任务）
+- `exclude_regex`：按正则删除规则（仅域名任务）
 
 ## 本地运行
 

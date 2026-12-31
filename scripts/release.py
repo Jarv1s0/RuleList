@@ -29,10 +29,17 @@ def format_list(value):
     return [value]
 
 
+def parse_formats(rule_format):
+    return {item.strip() for item in str(rule_format).split(",") if item.strip()}
+
+
 def artifact_files(output_dir, task_name, rule_format):
+    formats = parse_formats(rule_format)
     files = [output_dir / f"{task_name}.txt"]
-    if "mrs" in str(rule_format).split(","):
+    if "mrs" in formats:
         files.append(output_dir / f"{task_name}.mrs")
+    if "lsr" in formats:
+        files.append(output_dir / f"{task_name}.lsr")
     return [path for path in files if path.exists()]
 
 
@@ -51,7 +58,7 @@ def format_generated_at_display(generated_at, timezone_name):
 
 def build_manifest(config, output_dir, publish_branch, rules_dir):
     generated_at = datetime.now(timezone.utc).astimezone()
-    timezone_name = (config.get("git") or {}).get("timezone", "")
+    timezone_name = (config.get("git") or {}).get("timezone") or os.environ.get("TZ") or "Asia/Shanghai"
     manifest = {
         "schema_version": 1,
         "generated_at": generated_at.isoformat(timespec="seconds"),
@@ -64,7 +71,8 @@ def build_manifest(config, output_dir, publish_branch, rules_dir):
     }
 
     for task_name, task in sorted((config.get("tasks") or {}).items()):
-        rule_format = task.get("format", "")
+        behavior = task.get("behavior") or "domain"
+        rule_format = task.get("format") or "mrs,lsr"
         files = []
         for path in artifact_files(output_dir, task_name, rule_format):
             files.append(
@@ -77,7 +85,7 @@ def build_manifest(config, output_dir, publish_branch, rules_dir):
             )
 
         manifest["artifacts"][task_name] = {
-            "behavior": task.get("behavior"),
+            "behavior": behavior,
             "format": rule_format,
             "sources": format_list(task.get("src")),
             "files": files,
@@ -146,6 +154,27 @@ def write_readme(path, manifest, raw_base_url):
         )
 
     lines.extend(["```", ""])
+
+    lsr_items = []
+    for task_name, item in manifest["artifacts"].items():
+        lsr_file = next((f for f in item["files"] if f["path"].endswith(".lsr")), None)
+        if lsr_file is not None:
+            lsr_items.append((task_name, item["behavior"], lsr_file["path"]))
+
+    if lsr_items:
+        lines.extend(
+            [
+                "## Loon 远程规则配置",
+                "",
+                "```ini",
+                "[Rule]",
+            ]
+        )
+        for task_name, behavior, file_name in lsr_items:
+            suffix = ",no-resolve" if behavior == "ipcidr" else ""
+            lines.append(f"RULE-SET,{raw_base_url}/{file_name},POLICY{suffix}")
+        lines.extend(["```", ""])
+
     path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
 
 

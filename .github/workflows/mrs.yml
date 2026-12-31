@@ -11,6 +11,7 @@ on:
       - "config.yaml"
       - "start.sh"
       - "scripts/**"
+      - "custom/**"
 
 jobs:
   update:
@@ -36,6 +37,9 @@ jobs:
           sudo apt-get install -y bash curl jq wget gzip coreutils python3 ca-certificates
           sudo wget -qO /usr/local/bin/yq "https://github.com/mikefarah/yq/releases/download/${YQ_VERSION}/yq_linux_amd64"
           sudo chmod +x /usr/local/bin/yq
+
+      - name: 运行脚本校验与测试
+        run: python3 -m unittest discover -s scripts -p "test_*.py" -v
 
       - name: 运行脚本
         run: |

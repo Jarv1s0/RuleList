@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-31T12:16:42+08:00",
-  "generated_at_display": "2026-12-31 12:16:42（北京时间 UTC+08:00）",
+  "generated_at": "2027-01-01T08:57:16+08:00",
+  "generated_at_display": "2027-01-01 08:57:16（北京时间 UTC+08:00）",
   "publish": {
     "branch": "release",
     "clash_dir": "clash",
@@ -50,21 +50,21 @@
       "files": [
         {
           "path": "clash/ad.txt",
-          "bytes": 5784835,
-          "lines": 253043,
-          "sha256": "c7e50d2f6e1b46afbbc906c9abf375f58f33c178879dfae72e965935a9565509"
+          "bytes": 5794340,
+          "lines": 253493,
+          "sha256": "63de4a255dc0b904cb7b5502014b0b0a56f81f128b94e61de6deb17982721796"
         },
         {
           "path": "clash/ad.mrs",
-          "bytes": 2384533,
+          "bytes": 2389293,
           "lines": null,
-          "sha256": "bf65b04f9d63d7550026eb9e548aa4659ecc7b74f5826fd7dd5791ba0ea40272"
+          "sha256": "15574fd5d92a2ec2dfa6b23c028f3e5e9eaff7b6e2ca234873006c2be579b192"
         },
         {
           "path": "loon/ad.lsr",
-          "bytes": 8821351,
-          "lines": 253043,
-          "sha256": "c7d713dc3ac20775f5481caed21877c7a34041b76993f6c84f796a2e7fb476cc"
+          "bytes": 8836256,
+          "lines": 253493,
+          "sha256": "d6585ba23b4462e8e6e3200039b547109aea7df85df6f228e208ac7d816b93e6"
         }
       ],
       "empty": false

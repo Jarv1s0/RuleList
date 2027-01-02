@@ -1,6 +1,6 @@
 # RuleList 规则产物
 
-生成时间：2027-01-01 08:57:16（北京时间 UTC+08:00）
+生成时间：2027-01-02 08:57:01（北京时间 UTC+08:00）
 
 ## 产物列表
 
@@ -16,9 +16,9 @@
 
 - Behavior: `domain`
 - Sources: `4`
-- `clash/ad.txt`：253493 lines，5794340 bytes，https://github.com/Jarv1s0/RuleList/raw/release/clash/ad.txt
-- `clash/ad.mrs`：2389293 bytes，https://github.com/Jarv1s0/RuleList/raw/release/clash/ad.mrs
-- `loon/ad.lsr`：253493 lines，8836256 bytes，https://github.com/Jarv1s0/RuleList/raw/release/loon/ad.lsr
+- `clash/ad.txt`：253868 lines，5802228 bytes，https://github.com/Jarv1s0/RuleList/raw/release/clash/ad.txt
+- `clash/ad.mrs`：2392520 bytes，https://github.com/Jarv1s0/RuleList/raw/release/clash/ad.mrs
+- `loon/ad.lsr`：253868 lines，8848644 bytes，https://github.com/Jarv1s0/RuleList/raw/release/loon/ad.lsr
 
 ### cnIP
 
